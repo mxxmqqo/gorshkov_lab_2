@@ -9,10 +9,15 @@ import java.util.Set;
 
 /**
  * точка входа в программу.
- * читает выражение, собирает переменные, запрашивает их значения и печатает результат.
+ * читает выражение у пользователя, собирает переменные, запрашивает их значения и печатает результат.
  */
 public class Main {
 
+    /**
+     * главный метод программы.
+     *
+     * @param args аргументы командной строки, не используются
+     */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         Evaluator evaluator = new Evaluator();
@@ -45,7 +50,15 @@ public class Main {
         }
     }
 
-    /** читает значение одной переменной, повторяя запрос при ошибке ввода. */
+    /**
+     * читает значение одной переменной из консоли, повторяя запрос при некорректном вводе.
+     * принимает как точку, так и запятую в качестве разделителя дробной части.
+     *
+     * @param scanner источник ввода
+     * @param name    имя переменной, которое показывается пользователю
+     * @return введённое число
+     * @throws CalcException если поток ввода закончился до того, как пользователь ввёл число
+     */
     private static double readVariable(Scanner scanner, String name) {
         while (true) {
             System.out.print("введите значение переменной " + name + " = ");
@@ -61,7 +74,12 @@ public class Main {
         }
     }
 
-    /** убирает хвостовой ноль у целых результатов, чтобы вывод был аккуратнее. */
+    /**
+     * аккуратно печатает результат: если число целое, то без десятичной части.
+     *
+     * @param value численный результат
+     * @return строка для вывода
+     */
     private static String format(double value) {
         if (value == Math.floor(value) && !Double.isInfinite(value)) {
             return Long.toString((long) value);

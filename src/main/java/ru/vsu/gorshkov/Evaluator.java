@@ -1,6 +1,5 @@
 package ru.vsu.gorshkov;
 
-import ru.vsu.gorshkov.ast.FunctionNode;
 import ru.vsu.gorshkov.ast.Node;
 import ru.vsu.gorshkov.ast.VariableNode;
 
@@ -11,18 +10,31 @@ import java.util.Set;
 
 /**
  * высокоуровневый фасад, который связывает лексер, парсер и вычисление.
- * также умеет искать имена переменных в готовом дереве.
+ * также умеет находить имена всех переменных в готовом дереве.
  */
 public class Evaluator {
 
-    /** разбирает строку и возвращает готовое дерево. */
+    /**
+     * разбирает строку в дерево выражения.
+     *
+     * @param expression исходное выражение
+     * @return корень синтаксического дерева
+     * @throws CalcException при лексической или синтаксической ошибке
+     */
     public Node parse(String expression) {
         Lexer lexer = new Lexer(expression);
         Parser parser = new Parser(lexer.tokenize());
         return parser.parse();
     }
 
-    /** разбирает и сразу считает значение. */
+    /**
+     * разбирает строку и сразу же вычисляет значение.
+     *
+     * @param expression исходное выражение
+     * @param variables  значения переменных, может быть пустой картой
+     * @return численный результат
+     * @throws CalcException при ошибке разбора или вычисления
+     */
     public double evaluate(String expression, Map<String, Double> variables) {
         return parse(expression).eval(variables);
     }
@@ -30,7 +42,10 @@ public class Evaluator {
     /**
      * собирает все уникальные имена переменных в дереве.
      * имена функций переменными не считаются.
-     * порядок сохраняется, чтобы пользователя спрашивали в порядке встречи.
+     * порядок сохраняется, чтобы у пользователя можно было спрашивать значения в порядке встречи.
+     *
+     * @param root корень дерева выражения
+     * @return множество имён переменных, порядок добавления сохранён
      */
     public Set<String> collectVariables(Node root) {
         Set<String> result = new LinkedHashSet<>();
@@ -38,7 +53,13 @@ public class Evaluator {
         return result;
     }
 
-    /** рекурсивный обход дерева через reflection, чтобы не плодить visitor. */
+    /**
+     * рекурсивно обходит дерево и складывает имена переменных в аккумулятор.
+     * обход идёт через reflection по полям-потомкам, чтобы не плодить visitor-классы.
+     *
+     * @param node текущий узел
+     * @param acc  множество для накопления имён
+     */
     private void walk(Node node, Set<String> acc) {
         if (node == null) {
             return;
@@ -46,9 +67,6 @@ public class Evaluator {
         if (node instanceof VariableNode v) {
             acc.add(v.getName());
             return;
-        }
-        if (node instanceof FunctionNode) {
-            // у функции дети это список args, пройдём по полям
         }
         for (Field f : node.getClass().getDeclaredFields()) {
             f.setAccessible(true);

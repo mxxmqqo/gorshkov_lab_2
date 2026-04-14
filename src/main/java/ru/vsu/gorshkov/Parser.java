@@ -14,23 +14,35 @@ import java.util.List;
  * синтаксический анализатор методом рекурсивного спуска.
  * строит дерево выражения из списка токенов.
  * грамматика:
- *   expr   = term (('+'|'-') term)*
- *   term   = factor (('*'|'/') factor)*
- *   factor = unary ('^' factor)?
- *   unary  = ('+'|'-') unary | primary
+ * <pre>
+ *   expr    = term (('+'|'-') term)*
+ *   term    = factor (('*'|'/') factor)*
+ *   factor  = unary ('^' factor)?
+ *   unary   = ('+'|'-') unary | primary
  *   primary = NUMBER | IDENT | IDENT '(' args ')' | '(' expr ')'
+ * </pre>
  */
 public class Parser {
 
     private final List<Token> tokens;
     private int pos;
 
+    /**
+     * создаёт парсер для готового списка токенов.
+     *
+     * @param tokens список токенов из лексера, должен заканчиваться EOF
+     */
     public Parser(List<Token> tokens) {
         this.tokens = tokens;
         this.pos = 0;
     }
 
-    /** разбирает всё выражение и проверяет, что токены закончились. */
+    /**
+     * разбирает всё выражение целиком.
+     *
+     * @return корень построенного синтаксического дерева
+     * @throws CalcException если в выражении синтаксическая ошибка или остались лишние токены
+     */
     public Node parse() {
         Node result = parseExpression();
         if (current().getType() != TokenType.EOF) {
@@ -39,6 +51,11 @@ public class Parser {
         return result;
     }
 
+    /**
+     * разбирает сложение и вычитание, оба левоассоциативные.
+     *
+     * @return узел соответствующего поддерева
+     */
     private Node parseExpression() {
         Node left = parseTerm();
         while (current().getType() == TokenType.PLUS || current().getType() == TokenType.MINUS) {
@@ -50,6 +67,11 @@ public class Parser {
         return left;
     }
 
+    /**
+     * разбирает умножение и деление, оба левоассоциативные.
+     *
+     * @return узел соответствующего поддерева
+     */
     private Node parseTerm() {
         Node left = parseFactor();
         while (current().getType() == TokenType.MUL || current().getType() == TokenType.DIV) {
@@ -61,7 +83,11 @@ public class Parser {
         return left;
     }
 
-    /** степень правоассоциативна, поэтому справа снова factor. */
+    /**
+     * разбирает возведение в степень. степень правоассоциативна, поэтому справа снова factor.
+     *
+     * @return узел соответствующего поддерева
+     */
     private Node parseFactor() {
         Node base = parseUnary();
         if (current().getType() == TokenType.POW) {
@@ -72,6 +98,11 @@ public class Parser {
         return base;
     }
 
+    /**
+     * разбирает унарный плюс или минус перед значением.
+     *
+     * @return узел соответствующего поддерева
+     */
     private Node parseUnary() {
         if (current().getType() == TokenType.PLUS) {
             advance();
@@ -84,6 +115,12 @@ public class Parser {
         return parsePrimary();
     }
 
+    /**
+     * разбирает простейший элемент: число, переменную, вызов функции или выражение в скобках.
+     *
+     * @return узел соответствующего поддерева
+     * @throws CalcException если встретился неожиданный токен
+     */
     private Node parsePrimary() {
         Token t = current();
 
@@ -129,16 +166,29 @@ public class Parser {
         throw new CalcException("неожиданный символ '" + t.getText() + "' на позиции " + t.getPosition());
     }
 
+    /**
+     * @return текущий токен без сдвига позиции
+     */
     private Token current() {
         return tokens.get(pos);
     }
 
+    /**
+     * сдвигает указатель на следующий токен. на EOF стоит на месте.
+     */
     private void advance() {
         if (pos < tokens.size() - 1) {
             pos++;
         }
     }
 
+    /**
+     * проверяет, что текущий токен нужного типа, и сдвигается дальше.
+     *
+     * @param type    ожидаемый тип токена
+     * @param message сообщение для исключения, если тип не совпал
+     * @throws CalcException если текущий токен другого типа
+     */
     private void expect(TokenType type, String message) {
         if (current().getType() != type) {
             throw new CalcException(message + ", но получено '" + current().getText() + "'");

@@ -14,11 +14,25 @@ public class FunctionNode implements Node {
     private final String name;
     private final List<Node> args;
 
+    /**
+     * создаёт узел вызова функции.
+     *
+     * @param name имя функции
+     * @param args список аргументов, в том порядке, в котором они записаны в выражении
+     */
     public FunctionNode(String name, List<Node> args) {
         this.name = name;
         this.args = args;
     }
 
+    /**
+     * вычисляет аргументы и применяет к ним нужную функцию.
+     *
+     * @param variables значения переменных
+     * @return результат функции
+     * @throws CalcException если функция неизвестна, неверное число аргументов
+     *                       или аргумент вне области определения (например, sqrt от отрицательного)
+     */
     @Override
     public double eval(Map<String, Double> variables) {
         switch (name) {
@@ -69,7 +83,12 @@ public class FunctionNode implements Node {
         }
     }
 
-    /** проверка количества аргументов функции. */
+    /**
+     * проверяет, что количество аргументов совпадает с ожидаемым.
+     *
+     * @param expected ожидаемое число аргументов
+     * @throws CalcException если число аргументов не совпало
+     */
     private void checkArgs(int expected) {
         if (args.size() != expected) {
             throw new CalcException("функция '" + name + "' ожидает " + expected + " аргумент(ов), а получила " + args.size());

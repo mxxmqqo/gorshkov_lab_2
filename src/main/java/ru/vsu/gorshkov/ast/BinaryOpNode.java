@@ -5,7 +5,7 @@ import ru.vsu.gorshkov.CalcException;
 import java.util.Map;
 
 /**
- * бинарная операция над двумя узлами.
+ * бинарная операция над двумя поддеревьями.
  * поддерживает +, -, *, / и возведение в степень ^.
  */
 public class BinaryOpNode implements Node {
@@ -14,12 +14,26 @@ public class BinaryOpNode implements Node {
     private final Node left;
     private final Node right;
 
+    /**
+     * создаёт узел бинарной операции.
+     *
+     * @param op    символ операции: '+', '-', '*', '/' или '^'
+     * @param left  левый операнд
+     * @param right правый операнд
+     */
     public BinaryOpNode(char op, Node left, Node right) {
         this.op = op;
         this.left = left;
         this.right = right;
     }
 
+    /**
+     * вычисляет значения обоих операндов и применяет к ним операцию.
+     *
+     * @param variables значения переменных
+     * @return результат операции
+     * @throws CalcException при делении на ноль или если операция неизвестна
+     */
     @Override
     public double eval(Map<String, Double> variables) {
         double a = left.eval(variables);

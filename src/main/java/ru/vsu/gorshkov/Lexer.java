@@ -5,28 +5,36 @@ import java.util.List;
 
 /**
  * лексический анализатор.
- * превращает строку выражения в список токенов.
+ * превращает исходную строку выражения в список токенов.
  */
 public class Lexer {
 
     private final String source;
     private int pos;
 
+    /**
+     * создаёт лексер для заданной строки.
+     *
+     * @param source исходное выражение, может быть пустой строкой или null
+     */
     public Lexer(String source) {
         this.source = source == null ? "" : source;
         this.pos = 0;
     }
 
     /**
-     * разбирает всю строку и возвращает список токенов.
-     * в конце всегда добавляется токен EOF.
+     * разбивает всю строку на токены.
+     * в конец списка всегда добавляется токен типа EOF.
+     *
+     * @return список токенов
+     * @throws CalcException если встретился неизвестный символ или некорректное число
      */
     public List<Token> tokenize() {
         List<Token> tokens = new ArrayList<>();
         while (pos < source.length()) {
             char c = source.charAt(pos);
 
-            // пропускаем пробелы
+            // пропускаем пробелы и табы
             if (Character.isWhitespace(c)) {
                 pos++;
                 continue;
@@ -42,7 +50,6 @@ public class Lexer {
                 continue;
             }
 
-            // простые односимвольные токены
             Token single = readSingleCharToken(c);
             if (single != null) {
                 tokens.add(single);
@@ -56,7 +63,12 @@ public class Lexer {
         return tokens;
     }
 
-    /** читает число (целое или дробное). */
+    /**
+     * читает число целое или дробное.
+     *
+     * @return токен типа NUMBER
+     * @throws CalcException если вместо числа оказалась одна точка
+     */
     private Token readNumber() {
         int start = pos;
         boolean hasDot = false;
@@ -78,7 +90,12 @@ public class Lexer {
         return new Token(TokenType.NUMBER, text, start);
     }
 
-    /** читает имя переменной или функции. */
+    /**
+     * читает имя переменной или функции.
+     * имя начинается с буквы или подчёркивания, дальше могут быть цифры.
+     *
+     * @return токен типа IDENTIFIER
+     */
     private Token readIdentifier() {
         int start = pos;
         while (pos < source.length()) {
@@ -92,7 +109,12 @@ public class Lexer {
         return new Token(TokenType.IDENTIFIER, source.substring(start, pos), start);
     }
 
-    /** возвращает токен для одиночного символа или null, если символ не операция. */
+    /**
+     * пробует создать токен для одиночного символа операции или скобки.
+     *
+     * @param c символ
+     * @return токен или null, если символ не является операцией
+     */
     private Token readSingleCharToken(char c) {
         return switch (c) {
             case '+' -> new Token(TokenType.PLUS, "+", pos);
